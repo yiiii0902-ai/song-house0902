@@ -1,537 +1,586 @@
-	<!DOCTYPE html>
-	<html lang="zh-CN">
-	<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-	<meta name="theme-color" content="#fff6d6">
-	<title>歌曲小屋 · 我的听歌手账 🎧</title>
-	<style>
-	:root{--yellow:#ffd66b;--cream:#fff6d6;--ink:#5d4a2f;--ink2:#a08a72;--red:#ff8a7a;--green:#9bd198;--blue:#a8d8e8;--pink:#ffc2cf}
-	*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-	body{font-family:'Yuanti SC','YouYuan','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-	.deco{position:fixed;z-index:0;opacity:.5;pointer-events:none;user-select:none}
-	.deco.d1{top:-28px;left:-24px;font-size:96px;transform:rotate(-14deg)}
-	.deco.d2{top:70px;right:-18px;font-size:64px;transform:rotate(18deg)}
-	.deco.d3{bottom:110px;left:6px;font-size:56px;transform:rotate(-8deg)}
-	.deco.d4{bottom:-10px;right:16px;font-size:84px;transform:rotate(10deg)}
-	.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 14px 130px}
-	header{text-align:center}
-	h1{font-size:26px;font-family:'Yuanti SC','YouYuan','PingFang SC',sans-serif}
-	header p{font-size:13px;color:var(--ink2);margin-top:4px}
-	/* 飞天小女警跳跃动画 */
-	.ppg{display:flex;justify-content:center;gap:14px;font-size:26px;margin-top:8px}
-	.ppg span{display:inline-block;animation:ppgj 1.5s ease-in-out infinite}
-	.ppg span:nth-child(2){animation-delay:.25s}
-	.ppg span:nth-child(3){animation-delay:.5s}
-	@keyframes ppgj{0%,100%{transform:translateY(0) rotate(-6deg)}35%{transform:translateY(-16px) rotate(8deg)}65%{transform:translateY(-3px)}}
-	.tabs{display:flex;gap:8px;margin:14px 0;justify-content:center;flex-wrap:wrap}
-	.tab{padding:7px 16px;border-radius:99px;border:2px solid var(--yellow);background:#fff;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
-	.tab.on{background:var(--yellow);box-shadow:0 3px 0 rgba(150,120,80,.25)}
-	.card-panel{background:rgba(255,255,255,.8);border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(150,120,80,.15)}
-	.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-	.row:last-child{margin-bottom:0}
-	.row .lab{font-size:12px;color:var(--ink2);width:100%;margin-bottom:2px}
-	.chip{padding:5px 12px;border-radius:99px;border:1.5px solid #f0dcae;background:#fff;font-size:13px;color:var(--ink);cursor:pointer;font-family:inherit;transition:transform .1s}
-	.chip:active{transform:scale(.92)}
-	.chip.on{background:var(--yellow);border-color:var(--yellow);font-weight:700}
-	input[type=date]{padding:6px 10px;border-radius:10px;border:1.5px solid #f0dcae;background:#fff;font-size:13px;color:var(--ink);font-family:inherit}
-	.list{display:flex;flex-direction:column;gap:10px}
-	.rec{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 3px 10px rgba(150,120,80,.12);display:flex;gap:12px;align-items:center;cursor:pointer;animation:pop .25s ease}
-	@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
-	.cover{width:50px;height:50px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto;overflow:hidden}
-	.cover img{width:100%;height:100%;object-fit:cover}
-	.info{flex:1;min-width:0}
-	.song{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-	.singer{font-size:12px;color:var(--ink2);margin-top:2px}
-	.meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-	.tag{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--ink2)}
-	.tag.plat{background:var(--yellow);color:var(--ink);font-weight:700}
-	.date{font-size:11px;color:var(--ink2);margin-top:4px}
-	.note{font-size:12px;margin-top:6px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-	.empty{text-align:center;color:var(--ink2);font-size:14px;padding:36px 0 10px}
-	.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border:none;background:var(--yellow);font-size:26px;cursor:pointer;box-shadow:0 6px 16px rgba(150,120,80,.35);z-index:60;border-radius:46% 54% 52% 48%/55% 46% 54% 45%;transition:transform .1s}
-	.fab:active{transform:scale(.9)}
-	#syncFab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border:none;background:linear-gradient(145deg,#fff,var(--blue));font-size:22px;cursor:pointer;box-shadow:0 6px 16px rgba(150,120,80,.3);border-radius:52% 48% 45% 55%/48% 58% 42% 52%}
-	/* 可拖拽唱片机 */
-	.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(94vw,500px);background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(150,120,80,.25);display:none;align-items:center;gap:12px;padding:10px 16px;z-index:55;cursor:grab;touch-action:none;user-select:none}
-	.player.show{display:flex}
-	.player:active{cursor:grabbing}
-	.platter{width:44px;height:44px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:20px;animation:spin 4s linear infinite}
-	@keyframes spin{to{transform:rotate(360deg)}}
-	.pinfo{flex:1;min-width:0}
-	.overlay{position:fixed;inset:0;background:rgba(93,74,47,.35);z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
-	.overlay[hidden]{display:none}
-	.dialog{position:relative;background:#fffdf5;border-radius:22px;padding:20px 18px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;animation:pop .25s ease}
-	.dialog h2{font-size:19px;margin-bottom:14px;text-align:center;font-family:'Yuanti SC','YouYuan','PingFang SC',sans-serif}
-	.dlg-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border:none;background:#f2e9d5;color:var(--ink2);font-size:14px;cursor:pointer;border-radius:50%}
-	.fl{display:block;margin-bottom:12px;font-size:13px;font-weight:700}
-	.fl input,.fl select,.fl textarea{display:block;width:100%;margin-top:6px;padding:9px 12px;border-radius:12px;border:1.5px solid #f0dcae;background:#fff;font-size:14px;color:var(--ink);font-family:inherit}
-	.fl textarea{min-height:70px}
-	.pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-	.remember{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:4px 0 10px}
-	.dlg-btns{display:flex;gap:10px}
-	.btn{flex:1;padding:11px;border-radius:14px;border:none;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;transition:transform .1s}
-	.btn:active{transform:scale(.95)}
-	.btn.bubble{background:var(--yellow);box-shadow:0 3px 0 rgba(150,120,80,.3)}
-	.btn.gray{background:#f2e9d5;color:var(--ink2)}
-	.btn.tiny{flex:0 0 auto;padding:8px 12px;font-size:13px}
-	/* 异形泡泡按钮（三个平台各不同形状） */
-	.blob{flex:1;padding:14px 8px;border:none;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;transition:transform .15s;box-shadow:0 3px 8px rgba(150,120,80,.2)}
-	.blob:active{transform:scale(.92)}
-	.blob.qq{background:var(--yellow);border-radius:52% 48% 45% 55%/55% 46% 54% 45%}
-	.blob.ne{background:var(--red);color:#fff;border-radius:46% 54% 55% 45%/48% 58% 42% 52%}
-	.blob.bd{background:var(--blue);border-radius:55% 45% 48% 52%/45% 52% 48% 55%}
-	.tip{font-size:11px;color:var(--ink2);line-height:1.7;margin-top:12px;border-top:2px dashed #ffe3a8;padding-top:10px}
-	#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(93,74,47,.92);color:#fff;font-size:13px;padding:9px 18px;border-radius:99px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:86vw;text-align:center}
-	#toast.show{opacity:1}
-	.coverup{display:flex;align-items:center;gap:10px;cursor:pointer}
-	.coverup img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--cream)}
-	#impText{width:100%;margin-top:4px;font-size:12px}
-	.dlg-tip{font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:10px}
-	</style>
-	</head>
-	<body>
-	<span class="deco d1">🎵</span><span class="deco d2">🎶</span><span class="deco d3">☀️</span><span class="deco d4">☁️</span>
-	<main class="wrap">
-	  <header>
-	    <h1>🎵 歌曲小屋</h1>
-	    <p>我的听歌手账 · 记下每一首喜欢的歌</p>
-	    <div class="ppg"><span>🦸‍♀️</span><span>🦸‍♀️</span><span>🦸‍♀️</span></div>
-	  </header>
-	  <div class="tabs">
-	    <button class="tab on" data-tab="all">全部</button>
-	    <button class="tab" data-tab="fav">我的最爱</button>
-	    <button class="tab" data-tab="recent">最近听的</button>
-	  </div>
-	  <section class="card-panel">
-	    <div class="row"><span class="lab">地区</span><div id="chipsCountry" style="display:contents"></div></div>
-	    <div class="row"><span class="lab">平台</span><div id="chipsPlat" style="display:contents"></div></div>
-	    <div class="row"><span class="lab">曲风</span><div id="chipsGenre" style="display:contents"></div></div>
-	    <div class="row"><span class="lab">心情</span><div id="chipsMood" style="display:contents"></div></div>
-	    <div class="row"><span class="lab">按日期筛选</span>
-	      <input type="date" id="dateFilter">
-	      <button class="btn tiny gray" id="dateClear" type="button">清除日期</button>
-	    </div>
-	  </section>
-	  <div id="list" class="list"></div>
-	  <div id="empty" class="empty" hidden>
-	    <div class="ppg"><span>🦸‍♀️</span><span>🦸‍♀️</span><span>🦸‍♀️</span></div>
-	    还没有歌～点右下角 ➕ 记第一首吧
-	  </div>
-	</main>
-	<button class="fab" id="fabAdd" title="记一首歌">➕</button>
-	<button id="syncFab" title="云同步 · 备份">☁️</button>
-	<div class="player" id="player">
-	  <div class="platter">🎵</div>
-	  <div class="pinfo">
-	    <div class="song" id="pSong">还没有在听的歌</div>
-	    <div class="singer" id="pSinger">点一首歌开始吧～（这台唱片机可以拖着玩）</div>
-	  </div>
-	</div>
-	<div class="overlay" id="addOverlay" hidden>
-	  <div class="dialog">
-	    <button class="dlg-close" data-close="addOverlay">✕</button>
-	    <h2 id="addTitle">➕ 记一首歌</h2>
-	    <form id="addForm">
-	      <div class="fl">封面（可不传）
-	        <div class="coverup" id="coverUp">
-	          <img id="coverPrev" alt="封面预览">
-	          <span style="font-size:12px;color:var(--ink2)">点击选图</span>
-	        </div>
-	        <input type="file" id="coverInput" accept="image/*" hidden>
-	      </div>
-	      <label class="fl">歌曲名<input type="text" id="fSong" placeholder="比如：晴天" required></label>
-	      <label class="fl">歌手<input type="text" id="fSinger" placeholder="比如：周杰伦" required></label>
-	      <label class="fl">地区<select id="fCountry"></select></label>
-	      <label class="fl">听歌平台<select id="fPlat"></select></label>
-	      <div class="fl">曲风<div class="pick" id="pickGenre"></div></div>
-	      <div class="fl">心情<div class="pick" id="pickMood"></div></div>
-	      <label class="fl">听歌日期<input type="date" id="fDate"></label>
-	      <label class="fl">小笔记<textarea id="fNote" placeholder="写点心情吧～"></textarea></label>
-	      <label class="remember"><input type="checkbox" id="fFav">加入我的最爱 ❤️</label>
-	      <div class="dlg-btns">
-	        <button type="button" class="btn gray" data-close="addOverlay">不记啦</button>
-	        <button type="submit" class="btn bubble">🎵 存进去！</button>
-	      </div>
-	    </form>
-	  </div>
-	</div>
-	<div class="overlay" id="playOverlay" hidden>
-	  <div class="dialog">
-	    <button class="dlg-close" data-close="playOverlay">✕</button>
-	    <h2 id="playSong">歌名</h2>
-	    <p id="playSinger" style="text-align:center;color:var(--ink2);font-size:13px;margin-top:-8px;margin-bottom:14px"></p>
-	    <div class="dlg-btns" style="flex-direction:column;gap:12px">
-	      <button class="blob qq" data-plat="qqmusic" type="button">🎧 QQ音乐</button>
-	      <button class="blob ne" data-plat="netease" type="button">☁️ 网易云</button>
-	      <button class="blob bd" data-plat="bodian" type="button">🎬 波点音乐</button>
-	    </div>
-	    <div class="dlg-btns" style="margin-top:12px">
-	      <button class="btn tiny gray" id="playEdit" type="button">✏️ 编辑</button>
-	      <button class="btn tiny gray" id="playDel" type="button">🗑 删除</button>
-	    </div>
-	    <p class="tip">💡 会先尝试唤起手机上的 App（请确认已安装）；唤不起时自动打开网页搜索。<br>⚠️ iOS 小知识：如果以前在弹窗里选过「始终在浏览器打开」，系统会固定进入网页版，这是系统限制，代码无法绕过。</p>
-	  </div>
-	</div>
-	<div class="overlay" id="syncOverlay" hidden>
-	  <div class="dialog">
-	    <button class="dlg-close" data-close="syncOverlay">✕</button>
-	    <h2>☁️ 云同步 · 备份</h2>
-	    <p class="dlg-tip">数据存在你自己的 GitHub Gist（免费·半私密）<br>换设备：填同样的 Token 和 Gist ID，再点「恢复」即可</p>
-	    <label class="fl">GitHub Token<input id="syncToken" type="text" placeholder="ghp_ 开头" autocomplete="off"></label>
-	    <label class="fl">Gist ID（留空，点下面按钮自动生成）<input id="syncGist" type="text" placeholder="自动生成" autocomplete="off"></label>
-	    <div class="dlg-btns">
-	      <button id="syncCreate" type="button" class="btn bubble">🔧 创建云端仓库</button>
-	      <button id="syncSaveCfg" type="button" class="btn tiny gray">保存设置</button>
-	    </div>
-	    <label class="remember" style="cursor:pointer;margin-top:10px"><input type="checkbox" id="syncAuto"> 自动同步（有改动自动上传云端）</label>
-	    <div class="dlg-btns">
-	      <button id="syncPush" type="button" class="btn bubble">⬆️ 上传</button>
-	      <button id="syncPull" type="button" class="btn bubble">⬇️ 恢复</button>
-	      <button id="syncMerge" type="button" class="btn tiny gray">🔗 合并</button>
-	    </div>
-	    <p class="dlg-tip" style="border-top:2px dashed #ffe3a8;padding-top:12px;margin-top:14px">—— 手动备份（不联网也能用）——</p>
-	    <div class="dlg-btns" style="flex-wrap:wrap">
-	      <button id="expFile" type="button" class="btn bubble">📤 导出文件</button>
-	      <button id="expCopy" type="button" class="btn tiny gray">📋 复制</button>
-	      <button id="impFile" type="button" class="btn gray">📥 导入文件</button>
-	      <button id="impPaste" type="button" class="btn tiny gray">📄 粘贴导入</button>
-	      <input type="file" id="impInput" accept=".json,application/json" hidden>
-	    </div>
-	    <textarea id="impText" rows="2" placeholder="「粘贴导入」：把备份JSON粘贴到这行"></textarea>
-	    <div class="dlg-btns" style="margin-top:10px"><button data-close="syncOverlay" type="button" class="btn gray">关闭</button></div>
-	  </div>
-	</div>
-	<div id="toast"></div>
-	<script>
-	/* ================= 歌曲小屋主程序 ================= */
-	(()=>{
-	const $=s=>document.querySelector(s);
-	const $$=s=>[...document.querySelectorAll(s)];
-	const KEY='songdiary.v1';
-	let records=[];
-	try{records=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){records=[]}
-	const COUNTRIES=['华语','欧美','日本','韩国','其他'];
-	const GENRES=['流行','摇滚','说唱','民谣','电子','古风','R&B','其他'];
-	const MOODS=['开心','难过','想念','热血','治愈','emo'];
-	const PLAT_NAME={qqmusic:'QQ音乐',netease:'网易云',bodian:'波点音乐'};
-	let curTab='all',curG='all',curP='all',curGe='all',curM='all',curDate='';
-	let editingId=null,curRec=null;
-	const fmt=d=>{if(!d)return'';const p=d.split('-');return p[0]+'.'+(+p[1])+'.'+(+p[2])};
-	function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
-	function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){toast('保存失败：浏览器存储不可用')}}
-	function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-	/* ============ 唤起 App 三级跳（核心逻辑） ============
-	   关键词永远是「歌手名+歌曲名」，encodeURIComponent 编码，绝不写固定歌曲ID。
-	   iPhone Safari 规则：scheme 只能写在用户点击的那一瞬间（同步执行），
-	   延时或 iframe 偷偷唤起都会被系统拦截 —— 所以顺序是：
-	   ① 点击瞬间立即发 scheme（App 已安装 → 直接打开 App 内搜索页）
-	   ② 页面切走（visibilitychange）= 唤起成功，什么都不做
-	   ③ 约1.2秒后还停在本页 = 唤起失败 → 提示并跳网页搜索
-	      网页搜索地址用的是官方域名（本身注册过 Universal Link），
-	      这一步 iOS 若允许，还可能再拉起一次 App —— 三层保险都在 */
-	const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-	const IN_WECHAT=/MicroMessenger/i.test(navigator.userAgent);
-	function links(key,rec){
-	  const e=encodeURIComponent(rec.singer+' '+rec.song);
-	  if(key==='qqmusic'){
-	    const web='https://y.qq.com/n/ryqq/search?w='+e+'&t=song';
-	    const scheme='qqmusic://qq.com/ui/openUrl?p='+encodeURIComponent(JSON.stringify({url:web}));
-	    return{name:'QQ音乐',web,scheme};
-	  }
-	  if(key==='netease'){
-	    const web=MOBILE?'https://music.163.com/m/search?keyword='+e+'&type=1'
-	                    :'https://music.163.com/#/search/m/?s='+e+'&type=1';
-	    return{name:'网易云',web,scheme:'orpheus://search?keyword='+e};
-	  }
-	  return{name:'波点音乐',web:'https://www.bodian.com/search?keyword='+e,scheme:'bodian://search?keyword='+e};
-	}
-	function launchPlatform(key,rec){
-	  const L=links(key,rec);
-	  if(!MOBILE){toast('正在打开 '+L.name+' 网页搜索 🎵');window.open(L.web,'_blank','noopener');return}
-	  if(IN_WECHAT){
-	    if(confirm('微信内无法唤起 App。\n想跳 App：点右上角「···」→「在默认浏览器中打开」\n\n点「确定」先用网页搜索'))location.href=L.web;
-	    return;
-	  }
-	  /* 手机浏览器：① scheme 在点击事件里同步触发 */
-	  let jumped=false;
-	  const onHide=()=>{if(document.visibilityState==='hidden')jumped=true};
-	  document.addEventListener('visibilitychange',onHide);
-	  window.addEventListener('pagehide',()=>{jumped=true},{once:true});
-	  try{location.href=L.scheme}catch(err){}
-	  /* ②③ 检测结果 */
-	  setTimeout(()=>{
-	    document.removeEventListener('visibilitychange',onHide);
-	    if(jumped||document.visibilityState==='hidden')return;
-	    toast('未能唤起 App，已打开网页搜索');
-	    setTimeout(()=>{location.href=L.web},350);
-	  },1200);
-	}
-	/* ============ 筛选 ============ */
-	function chipRow(id,items,cls,get,set,label){
-	  const box=$(id);
-	  const all=[['all','全部']].concat(items.map(v=>[v,(label&&label[v])||v]));
-	  all.forEach(([v,txt])=>{
-	    const b=document.createElement('button');
-	    b.type='button';b.className='chip '+cls+(get()===v?' on':'');
-	    b.textContent=txt;b.dataset.v=v;
-	    b.onclick=()=>{box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');set(v);render()};
-	    box.appendChild(b);
-	  });
-	}
-	function initChips(){
-	  chipRow('#chipsCountry',COUNTRIES,'g',()=>curG,v=>curG=v);
-	  chipRow('#chipsPlat',Object.keys(PLAT_NAME),'p',()=>curP,v=>curP=v,PLAT_NAME);
-	  chipRow('#chipsGenre',GENRES,'ge',()=>curGe,v=>curGe=v);
-	  chipRow('#chipsMood',MOODS,'m',()=>curM,v=>curM=v);
-	  $('#dateFilter').onchange=e=>{curDate=e.target.value;render()};
-	  $('#dateClear').onclick=()=>{curDate='';$('#dateFilter').value='';render()};
-	  $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');curTab=t.dataset.tab;render()});
-	}
-	/* ============ 列表 ============ */
-	function render(){
-	  const now=Date.now();
-	  const arr=records.filter(r=>{
-	    if(curTab==='fav'&&!r.fav)return false;
-	    if(curTab==='recent'&&r.date&&now-new Date(r.date).getTime()>30*864e5)return false;
-	    if(curG!=='all'&&r.country!==curG)return false;
-	    if(curP!=='all'&&r.plat!==curP)return false;
-	    if(curGe!=='all'&&r.genre!==curGe)return false;
-	    if(curM!=='all'&&r.mood!==curM)return false;
-	    if(curDate&&r.date!==curDate)return false;
-	    return true;
-	  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-	  const list=$('#list');
-	  $('#empty').hidden=arr.length>0;
-	  list.innerHTML=arr.map(r=>`
-	    <div class="rec" data-id="${r.id}">
-	      <div class="cover">${r.cover?`<img src="${r.cover}">`:'🎵'}</div>
-	      <div class="info">
-	        <div class="song">${esc(r.song)}${r.fav?' <span>❤️</span>':''}</div>
-	        <div class="singer">${esc(r.singer)}</div>
-	        <div class="meta">
-	          <span class="tag plat">${PLAT_NAME[r.plat]||'音乐'}</span>
-	          <span class="tag">${esc(r.country)}</span>
-	          <span class="tag">${esc(r.genre)}</span>
-	          <span class="tag">${esc(r.mood)}</span>
-	        </div>
-	        ${r.note?`<div class="note">${esc(r.note)}</div>`:''}
-	        <div class="date">🗓 ${fmt(r.date)}</div>
-	      </div>
-	    </div>`).join('');
-	  list.querySelectorAll('.rec').forEach(el=>el.onclick=()=>openPlay(el.dataset.id));
-	}
-	/* ============ 播放弹窗 ============ */
-	function openPlay(id){
-	  curRec=records.find(r=>String(r.id)===String(id));if(!curRec)return;
-	  $('#playSong').textContent='🎵 '+curRec.song;
-	  $('#playSinger').textContent=curRec.singer;
-	  $('#playOverlay').hidden=false;
-	  showPlayer(curRec);
-	}
-	function showPlayer(rec){
-	  $('#pSong').textContent=rec.song;
-	  $('#pSinger').textContent=rec.singer;
-	  $('#player').classList.add('show');
-	}
-	$$('.blob').forEach(b=>b.onclick=()=>{
-	  $('#playOverlay').hidden=true;
-	  launchPlatform(b.dataset.plat,curRec);
-	});
-	$('#playEdit').onclick=()=>{$('#playOverlay').hidden=true;openAdd(curRec)};
-	$('#playDel').onclick=()=>{
-	  if(!confirm('确定删除「'+curRec.song+'」吗？'))return;
-	  records=records.filter(r=>r.id!==curRec.id);
-	  save();render();$('#playOverlay').hidden=true;toast('已删除 🗑');
-	};
-	/* ============ 新增 / 编辑 ============ */
-	let selGenre='',selMood='',coverData='';
-	function pickRow(id,items,get,set){
-	  const box=$(id);box.innerHTML='';
-	  items.forEach(v=>{
-	    const b=document.createElement('button');
-	    b.type='button';b.className='chip'+(get()===v?' on':'');b.textContent=v;
-	    b.onclick=()=>{box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');set(v)};
-	    box.appendChild(b);
-	  });
-	}
-	function openAdd(rec){
-	  editingId=rec?rec.id:null;
-	  $('#addTitle').textContent=rec?'✏️ 编辑这首歌':'➕ 记一首歌';
-	  $('#fSong').value=rec?rec.song:'';
-	  $('#fSinger').value=rec?rec.singer:'';
-	  $('#fCountry').value=rec?rec.country:COUNTRIES[0];
-	  $('#fPlat').value=rec?(rec.plat||'qqmusic'):'qqmusic';
-	  $('#fDate').value=rec?rec.date:new Date().toISOString().slice(0,10);
-	  $('#fNote').value=rec?rec.note:'';
-	  $('#fFav').checked=rec?!!rec.fav:false;
-	  selGenre=rec?(rec.genre||GENRES[0]):GENRES[0];
-	  selMood=rec?(rec.mood||MOODS[0]):MOODS[0];
-	  coverData=rec?(rec.cover||''):'';
-	  $('#coverPrev').src=coverData||'';
-	  pickRow('#pickGenre',GENRES,()=>selGenre,v=>selGenre=v);
-	  pickRow('#pickMood',MOODS,()=>selMood,v=>selMood=v);
-	  $('#addOverlay').hidden=false;
-	}
-	$('#fabAdd').onclick=()=>openAdd(null);
-	$('#coverUp').onclick=()=>$('#coverInput').click();
-	$('#coverInput').onchange=e=>{
-	  const f=e.target.files[0];if(!f)return;
-	  const rd=new FileReader();
-	  rd.onload=()=>{const img=new Image();img.onload=()=>{
-	    const max=240;let w=img.width,h=img.height;
-	    if(w>max||h>max){const k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k)}
-	    const c=document.createElement('canvas');c.width=w;c.height=h;
-	    c.getContext('2d').drawImage(img,0,0,w,h);
-	    coverData=c.toDataURL('image/jpeg',.8);
-	    $('#coverPrev').src=coverData;
-	  };img.src=rd.result};
-	  rd.readAsDataURL(f);
-	};
-	$('#addForm').onsubmit=e=>{
-	  e.preventDefault();
-	  const song=$('#fSong').value.trim(),singer=$('#fSinger').value.trim();
-	  if(!song||!singer){toast('歌曲和歌手都要填哦');return}
-	  const rec={id:editingId||Date.now(),song,singer,country:$('#fCountry').value,plat:$('#fPlat').value,
-	    genre:selGenre,mood:selMood,date:$('#fDate').value,note:$('#fNote').value.trim(),
-	    fav:$('#fFav').checked,cover:coverData};
-	  if(editingId)records=records.map(r=>String(r.id)===String(editingId)?rec:r);
-	  else records.push(rec);
-	  save();render();
-	  $('#addOverlay').hidden=true;
-	  toast(editingId?'已保存修改 ✏️':'存进去啦 🎵');
-	};
-	/* 通用关闭 */
-	$$('.dlg-close,[data-close]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.close).hidden=true});
-	$$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.hidden=true}));
-	/* ============ 可拖拽唱片机 ============ */
-	(()=>{
-	  const pl=$('#player');let sx,sy,ox,oy,drag=false;
-	  pl.addEventListener('pointerdown',e=>{
-	    drag=true;sx=e.clientX;sy=e.clientY;
-	    const r=pl.getBoundingClientRect();
-	    pl.style.transition='none';pl.style.transform='none';
-	    pl.style.left=r.left+'px';pl.style.top=r.top+'px';pl.style.bottom='auto';
-	    ox=r.left;oy=r.top;pl.setPointerCapture(e.pointerId);
-	  });
-	  pl.addEventListener('pointermove',e=>{
-	    if(!drag)return;
-	    pl.style.left=Math.max(0,Math.min(innerWidth-60,ox+e.clientX-sx))+'px';
-	    pl.style.top=Math.max(0,Math.min(innerHeight-60,oy+e.clientY-sy))+'px';
-	  });
-	  pl.addEventListener('pointerup',()=>drag=false);
-	})();
-	/* 初始化 */
-	(function init(){
-	  const cs=$('#fCountry');COUNTRIES.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;cs.appendChild(o)});
-	  const ps=$('#fPlat');Object.keys(PLAT_NAME).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=PLAT_NAME[k];ps.appendChild(o)});
-	  initChips();render();
-	})();
-	})();
-	</script>
-	<script>
-	/* ================= 云同步模块 ================= */
-	(()=>{
-	const KEY='songdiary.v1',CFG='songdiary.sync.cfg';
-	const $=s=>document.querySelector(s);
-	function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
-	function getCfg(){try{return JSON.parse(localStorage.getItem(CFG))||{}}catch(e){return{}}}
-	function setCfg(c){localStorage.setItem(CFG,JSON.stringify(c))}
-	function data(){return localStorage.getItem(KEY)||'[]'}
-	async function gistReq(path,opt){
-	  const cfg=getCfg();
-	  if(!cfg.token)throw new Error('未配置 Token');
-	  const r=await fetch('https://api.github.com/gists'+path,Object.assign({
-	    headers:{'Authorization':'token '+cfg.token,'Content-Type':'application/json'}
-	  },opt||{}));
-	  if(!r.ok)throw new Error('GitHub 接口报错 '+(await r.text()).slice(0,100));
-	  return r.json();
-	}
-	$('#syncCreate').onclick=async()=>{
-	  const tk=$('#syncToken').value.trim();if(!tk){toast('请先填 GitHub Token');return}
-	  toast('正在创建云端仓库…');
-	  try{
-	    const g=await gistReq('',{method:'POST',body:JSON.stringify({description:'歌曲小屋云端备份',public:false,files:{'songs.json':{content:data()}}})});
-	    $('#syncGist').value=g.id;
-	    const c=getCfg();c.token=tk;c.gist=g.id;setCfg(c);
-	    toast('✅ 云端仓库创建成功');
-	  }catch(e){toast('创建失败：'+e.message)}
-	};
-	$('#syncPush').onclick=async()=>{
-	  const c=getCfg();if(!c.token||!c.gist){toast('请先创建云端仓库');return}
-	  toast('正在上传…');
-	  try{await gistReq('/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'songs.json':{content:data()}}})});
-	    toast('✅ 已上传云端（'+JSON.parse(data()).length+' 首）')}
-	  catch(e){toast('上传失败：'+e.message)}
-	};
-	$('#syncPull').onclick=async()=>{
-	  const c=getCfg();if(!c.token||!c.gist){toast('请先创建云端仓库');return}
-	  toast('正在从云端恢复…');
-	  try{
-	    const g=await gistReq('/'+c.gist,{});
-	    const cloud=JSON.parse(g.files['songs.json'].content||'[]');
-	    if(confirm('云端 '+cloud.length+' 首，本机 '+JSON.parse(data()).length+' 首\n「确定」= 用云端覆盖本机')){
-	      localStorage.setItem(KEY,JSON.stringify(cloud));location.reload();
-	    }
-	  }catch(e){toast('恢复失败：'+e.message)}
-	};
-	$('#syncMerge').onclick=async()=>{
-	  const c=getCfg();if(!c.token||!c.gist){toast('请先创建云端仓库');return}
-	  toast('正在合并…');
-	  try{
-	    const g=await gistReq('/'+c.gist,{});
-	    const cloud=JSON.parse(g.files['songs.json'].content||'[]');
-	    const map={};
-	    JSON.parse(data()).concat(cloud).forEach(r=>{if(r&&r.song)map[r.song+'|'+(r.singer||'')+'|'+(r.date||'')]=r});
-	    const merged=Object.values(map);
-	    localStorage.setItem(KEY,JSON.stringify(merged));
-	    await gistReq('/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'songs.json':{content:JSON.stringify(merged)}}})});
-	    location.reload();
-	  }catch(e){toast('合并失败：'+e.message)}
-	};
-	$('#expFile').onclick=async()=>{
-	  const f=new File([data()],'songs-backup.json',{type:'application/json'});
-	  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'歌曲小屋备份'});return}catch(e){}}
-	  const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download='songs-backup.json';a.click();
-	};
-	$('#expCopy').onclick=()=>{navigator.clipboard.writeText(data()).then(()=>toast('✅ 已复制')).catch(()=>toast('复制失败，请用导出文件'))};
-	$('#impFile').onclick=()=>$('#impInput').click();
-	$('#impInput').onchange=e=>{
-	  const f=e.target.files[0];if(!f)return;
-	  const r=new FileReader();
-	  r.onload=()=>{try{
-	    const arr=JSON.parse(r.result);
-	    if(!Array.isArray(arr))throw 0;
-	    if(confirm('导入 '+arr.length+' 首歌？（覆盖本机）')){localStorage.setItem(KEY,JSON.stringify(arr));location.reload()}
-	  }catch(err){toast('导入失败：不是有效备份')}};
-	  r.readAsText(f);
-	};
-	$('#impPaste').onclick=()=>{
-	  const v=$('#impText').value.trim();if(!v){toast('先把备份数据粘贴到输入框');return}
-	  try{
-	    const arr=JSON.parse(v);
-	    if(!Array.isArray(arr))throw 0;
-	    if(confirm('导入 '+arr.length+' 首歌？（覆盖本机）')){localStorage.setItem(KEY,JSON.stringify(arr));location.reload()}
-	  }catch(err){toast('导入失败：格式不对')}
-	};
-	$('#syncFab').onclick=()=>{const c=getCfg();$('#syncToken').value=c.token||'';$('#syncGist').value=c.gist||'';$('#syncAuto').checked=!!c.auto;$('#syncOverlay').hidden=false};
-	$('#syncSaveCfg').onclick=()=>{const c=getCfg();c.token=$('#syncToken').value.trim();c.gist=$('#syncGist').value.trim();c.auto=$('#syncAuto').checked;setCfg(c);toast('✅ 设置已保存')};
-	let lastData=data();
-	setInterval(()=>{
-	  const c=getCfg();
-	  if(!c.auto||!c.token||!c.gist)return;
-	  const now=data();
-	  if(now!==lastData){lastData=now;gistReq('/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'songs.json':{content:now}}})}).catch(()=>{})}
-	},15000);
-	(async()=>{
-	  const c=getCfg();if(!c.token||!c.gist)return;
-	  try{
-	    const g=await gistReq('/'+c.gist,{});
-	    const n=JSON.parse(g.files['songs.json'].content||'[]').length;
-	    if(n>JSON.parse(data()).length)setTimeout(()=>toast('☁️ 云端有 '+n+' 首歌，点左下角 ☁️ 可恢复'),1200);
-	  }catch(e){}
-	})();
-	})();
-	</script>
-	</body>
-	</html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff6d6">
+<title>歌曲小屋 · 我的听歌手账 🎧</title>
+<!-- v7 快捷指令版 -->
+<style>
+:root{--yellow:#ffd66b;--cream:#fff6d6;--ink:#5d4a2f;--ink2:#a08a72;--red:#ff8a7a;--green:#9bd198;--blue:#a8d8e8;--pink:#ffc2cf}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.deco{position:fixed;z-index:0;opacity:.5;pointer-events:none;user-select:none}
+.deco.d1{top:-28px;left:-24px;font-size:96px;transform:rotate(-14deg)}
+.deco.d2{top:70px;right:-18px;font-size:64px;transform:rotate(18deg)}
+.deco.d3{bottom:110px;left:6px;font-size:56px;transform:rotate(-8deg)}
+.deco.d4{bottom:-10px;right:16px;font-size:84px;transform:rotate(10deg)}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 14px 140px}
+header{text-align:center}
+h1{font-size:26px}
+header p{font-size:13px;color:var(--ink2);margin-top:4px}
+.ppg{display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:26px}
+.ppg span{display:inline-block;animation:ppgjump 1.6s ease-in-out infinite}
+.ppg span:nth-child(2){animation-delay:.2s}
+.ppg span:nth-child(3){animation-delay:.4s}
+@keyframes ppgjump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) rotate(-8deg)}70%{transform:translateY(0)}}
+.tabs{display:flex;gap:8px;margin:14px 0;justify-content:center;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:99px;border:2px solid var(--yellow);background:#fff;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.tab.on{background:var(--yellow);box-shadow:0 3px 0 rgba(150,120,80,.25)}
+.card-panel{background:rgba(255,255,255,.8);border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(150,120,80,.15)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.row .lab{font-size:12px;color:var(--ink2);width:100%;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 12px;border-radius:99px;border:1.5px solid #f0dcae;background:#fff;font-size:13px;color:var(--ink);cursor:pointer;font-family:inherit;transition:transform .1s}
+.chip:active{transform:scale(.92)}
+.chip.on{background:var(--yellow);border-color:var(--yellow);font-weight:700}
+input[type=date]{padding:6px 10px;border-radius:10px;border:1.5px solid #f0dcae;background:#fff;font-size:13px;color:var(--ink);font-family:inherit}
+.list{display:flex;flex-direction:column;gap:10px}
+.rec{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 3px 10px rgba(150,120,80,.12);display:flex;gap:12px;align-items:center;cursor:pointer;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.cover{width:50px;height:50px;border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.song{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.singer{font-size:12px;color:var(--ink2);margin-top:2px}
+.meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--cream);color:var(--ink2)}
+.tag.plat{background:var(--yellow);color:var(--ink);font-weight:700}
+.date{font-size:11px;color:var(--ink2);margin-top:4px}
+.note{font-size:12px;margin-top:6px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{text-align:center;color:var(--ink2);font-size:14px;padding:30px 0}
+.empty p{margin-top:10px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--yellow);border:none;font-size:26px;cursor:pointer;box-shadow:0 6px 16px rgba(150,120,80,.35);z-index:60;transition:transform .1s}
+.fab:active{transform:scale(.9)}
+#syncFab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;border:none;background:linear-gradient(145deg,#fff,var(--blue));font-size:22px;cursor:pointer;box-shadow:0 6px 16px rgba(150,120,80,.3)}
+#syncFab:active{transform:scale(.9)}
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(94vw,500px);background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(150,120,80,.25);display:none;align-items:center;gap:12px;padding:10px 16px;z-index:55;touch-action:none;cursor:grab}
+.player.show{display:flex}
+.platter{width:44px;height:44px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:20px;animation:spin 4s linear infinite;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pinfo{flex:1;min-width:0}
+.overlay{position:fixed;inset:0;background:rgba(93,74,47,.35);z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
+.overlay[hidden]{display:none}
+.dialog{position:relative;background:#fffdf5;border-radius:22px;padding:20px 18px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;animation:pop .25s ease}
+.dialog h2{font-size:19px;margin-bottom:12px;text-align:center}
+.sub{text-align:center;color:var(--ink2);font-size:13px;margin:-8px 0 12px}
+.dlg-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:none;background:#f2e9d5;color:var(--ink2);font-size:14px;cursor:pointer;z-index:2}
+.fl{display:block;margin-bottom:12px;font-size:13px;font-weight:700}
+.fl input[type=text],.fl input[type=date],.fl select,.fl textarea{display:block;width:100%;margin-top:6px;padding:9px 12px;border-radius:12px;border:1.5px solid #f0dcae;background:#fff;font-size:14px;color:var(--ink);font-family:inherit}
+.fl textarea{min-height:64px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.remember{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:4px 0 10px}
+.dlg-btns{display:flex;gap:10px;margin-top:8px}
+.dlg-btns.col{flex-direction:column}
+.btn{flex:1;padding:11px;border-radius:14px;border:none;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;transition:transform .1s}
+.btn:active{transform:scale(.95)}
+.btn.bubble{background:var(--yellow);box-shadow:0 3px 0 rgba(150,120,80,.3)}
+.btn.gray{background:#f2e9d5;color:var(--ink2)}
+.btn.tiny{flex:0 0 auto;padding:8px 12px;font-size:13px}
+.btn.cloud{background:var(--blue)}
+.blob{padding:14px 10px;border:none;font-size:15px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;transition:transform .15s}
+.blob:active{transform:scale(.93)}
+.blob.qq{background:var(--yellow);border-radius:52% 48% 55% 45%/60% 55% 45% 40%}
+.blob.ne{background:var(--red);color:#fff;border-radius:45% 55% 50% 50%/50% 60% 42% 50%}
+.blob.bd{background:var(--blue);border-radius:55% 45% 48% 52%/45% 50% 55% 48%}
+.tip{font-size:11px;color:var(--ink2);line-height:1.7;text-align:center;margin:10px 0 2px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(93,74,47,.92);color:#fff;font-size:13px;padding:9px 18px;border-radius:99px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+.coverup{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:6px}
+.coverup img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:var(--cream)}
+.cv-tip{font-size:12px;color:var(--ink2);font-weight:400}
+</style>
+</head>
+<body>
+<span class="deco d1">🎵</span>
+<span class="deco d2">🎶</span>
+<span class="deco d3">☀️</span>
+<span class="deco d4">☁️</span>
+
+<main class="wrap">
+  <header>
+    <h1>🎵 歌曲小屋</h1>
+    <p>我的听歌手账 · 记下每一首喜欢的歌</p>
+    <div class="ppg"><span>🦸‍♀️</span><span>🦸‍♀️</span><span>🦸‍♀️</span></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="all">全部</button>
+    <button class="tab" data-tab="fav">我的最爱</button>
+    <button class="tab" data-tab="recent">最近听的</button>
+  </div>
+
+  <section class="card-panel">
+    <div class="row"><span class="lab">地区</span><div class="chips" id="chipsG"></div></div>
+    <div class="row"><span class="lab">平台</span><div class="chips" id="chipsP"></div></div>
+    <div class="row"><span class="lab">曲风</span><div class="chips" id="chipsGe"></div></div>
+    <div class="row"><span class="lab">心情</span><div class="chips" id="chipsM"></div></div>
+    <div class="row"><span class="lab">日期</span>
+      <input type="date" id="dateFilter">
+      <button type="button" class="btn tiny gray" id="dateClear">清除</button>
+    </div>
+  </section>
+
+  <div id="list" class="list"></div>
+  <div id="empty" class="empty">
+    <div class="ppg"><span>🦸‍♀️</span><span>🦸‍♀️</span><span>🦸‍♀️</span></div>
+    <p>还没有歌～点右下角 ➕ 记第一首吧</p>
+  </div>
+</main>
+
+<button class="fab" id="fabAdd" aria-label="添加歌曲">➕</button>
+<button id="syncFab" aria-label="云同步">☁️</button>
+
+<div class="player" id="player">
+  <div class="platter">🎵</div>
+  <div class="pinfo">
+    <div class="song" id="pSong">-</div>
+    <div class="singer" id="pSinger">-</div>
+  </div>
+</div>
+
+<div class="overlay" id="addOverlay" hidden>
+  <div class="dialog">
+    <button type="button" class="dlg-close" data-close="addOverlay">✕</button>
+    <h2 id="addTitle">➕ 记一首歌</h2>
+    <form id="addForm">
+      <div class="fl">封面（可不传）
+        <label class="coverup" for="coverInput">
+          <img id="coverPrev" alt="">
+          <span class="cv-tip">点这里选图</span>
+        </label>
+        <input type="file" id="coverInput" accept="image/*" hidden>
+      </div>
+      <label class="fl">歌曲名
+        <input type="text" id="fSong" placeholder="比如：晴天" required>
+      </label>
+      <label class="fl">歌手
+        <input type="text" id="fSinger" placeholder="比如：周杰伦" required>
+      </label>
+      <div class="fl">地区<select id="fCountry"></select></div>
+      <div class="fl">在哪个平台听的<select id="fPlat"></select></div>
+      <div class="fl">曲风<div class="pick" id="pickGenre"></div></div>
+      <div class="fl">心情<div class="pick" id="pickMood"></div></div>
+      <label class="fl">听歌日期<input type="date" id="fDate"></label>
+      <label class="fl">小笔记<textarea id="fNote" placeholder="写点心情吧～"></textarea></label>
+      <label class="remember"><input type="checkbox" id="fFav"> 加入我的最爱 ❤️</label>
+      <div class="dlg-btns">
+        <button type="button" class="btn gray" id="addCancel">不记啦</button>
+        <button type="submit" class="btn bubble">🎵 存进去！</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="playOverlay" hidden>
+  <div class="dialog">
+    <button type="button" class="dlg-close" data-close="playOverlay">✕</button>
+    <h2 id="playSong">-</h2>
+    <p class="sub" id="playSinger"></p>
+    <div class="dlg-btns col" id="playBtns">
+      <button type="button" class="blob qq" data-plat="qqmusic">🎧 QQ音乐</button>
+      <button type="button" class="blob ne" data-plat="netease">☁️ 网易云</button>
+      <button type="button" class="blob bd" data-plat="bodian">🎬 波点音乐</button>
+    </div>
+    <p class="tip">📱 iPhone 将唤起快捷指令，请提前建好对应的搜歌快捷指令：<br>「QQ音乐搜歌」「网易云搜歌」「波点音乐搜歌」</p>
+    <div class="dlg-btns">
+      <button type="button" class="btn tiny gray" id="playEdit">✏️ 编辑</button>
+      <button type="button" class="btn tiny gray" id="playDel">🗑 删除</button>
+      <button type="button" class="btn tiny gray" data-close="playOverlay">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="syncOverlay" hidden>
+  <div class="dialog">
+    <button type="button" class="dlg-close" data-close="syncOverlay">✕</button>
+    <h2>☁️ 云同步 · 备份</h2>
+    <div class="fl">GitHub Token（只要 gist 权限）<input type="text" id="syncToken" placeholder="粘贴 token"></div>
+    <div class="fl">Gist ID（创建后自动填）<input type="text" id="syncGist" placeholder="可留空"></div>
+    <div class="dlg-btns">
+      <button type="button" class="btn tiny bubble" id="syncCreate">☁️ 创建云端仓库</button>
+      <button type="button" class="btn tiny gray" id="syncSaveCfg">💾 保存设置</button>
+    </div>
+    <label class="remember"><input type="checkbox" id="syncAuto"> ☁️ 自动同步（每 15 秒检查一次改动）</label>
+    <div class="dlg-btns">
+      <button type="button" class="btn cloud" id="syncPush">⬆️ 上传云端</button>
+      <button type="button" class="btn cloud" id="syncPull">⬇️ 恢复到本机</button>
+    </div>
+    <div class="dlg-btns">
+      <button type="button" class="btn cloud" id="syncMerge">🔀 合并两边</button>
+      <button type="button" class="btn gray" id="expFile">📤 导出备份文件</button>
+    </div>
+    <div class="fl">或者：粘贴备份数据恢复<textarea id="impText" placeholder='形如 [{"song":"晴天",...}]'></textarea></div>
+    <div class="dlg-btns">
+      <button type="button" class="btn gray" id="expCopy">📋 复制我的数据</button>
+      <button type="button" class="btn gray" id="impFile">📥 选备份文件</button>
+      <button type="button" class="btn bubble" id="impPaste">✅ 粘贴恢复</button>
+    </div>
+    <input type="file" id="impInput" accept=".json,application/json" hidden>
+    <p class="tip">🔑 Token 获取：GitHub 网页 → 右上角头像 → Settings → Developer settings → Personal access tokens → 勾选 gist 权限</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const KEY='songdiary.v1';
+let records=[];
+try{records=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){records=[]}
+
+const COUNTRIES=['华语','欧美','日本','韩国','其他'];
+const GENRES=['流行','摇滚','说唱','民谣','电子','古风','R&B','其他'];
+const MOODS=['开心','难过','想念','热血','治愈','emo'];
+const IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+const IN_WECHAT=/MicroMessenger/i.test(navigator.userAgent);
+
+/* 平台配置：shortcut=快捷指令名字（必须和你手机里建的名字一模一样） */
+const PLATFORMS={
+  qqmusic:{name:'QQ音乐',shortcut:'QQ音乐搜歌',scheme:'qqmusic://',
+    web:kw=>'https://y.qq.com/n/ryqq/search?w='+encodeURIComponent(kw)+'&t=song'},
+  netease:{name:'网易云',shortcut:'网易云搜歌',scheme:'orpheus://',
+    web:kw=>(IS_MOBILE?'https://music.163.com/m/search?keyword=':'https://music.163.com/#/search/m/?s=')+encodeURIComponent(kw)+'&type=1'},
+  bodian:{name:'波点音乐',shortcut:'波点音乐搜歌',scheme:'bodian://',
+    web:kw=>'https://www.bodian.com/search?keyword='+encodeURIComponent(kw)}
+};
+
+let curTab='all',curG='all',curP='all',curGe='all',curM='all',curDate='';
+let editingId=null,curRec=null;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){toast('保存失败：浏览器存储不可用')}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const fmt=d=>{if(!d)return'';const p=d.split('-');return p[0]+'.'+(+p[1])+'.'+(+p[2])};
+
+/* ============ 唤起逻辑（全部由点击按钮触发） ============ */
+function shortcutUrl(name,kw){
+  return 'shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=text&text='+encodeURIComponent(kw);
+}
+function launchPlatform(key,rec){
+  const p=PLATFORMS[key];
+  const kw=rec.singer+' '+rec.song;          /* 关键词 = 歌手名 + 歌曲名 */
+  const webUrl=p.web(kw);
+  showPlayer(rec);
+
+  /* ① 电脑端：直接打开网页搜索 */
+  if(!IS_MOBILE){toast('正在打开'+p.name+'网页搜索 🎵');window.open(webUrl,'_blank','noopener');return}
+
+  /* ② 微信内：快捷指令和 App 唤起都会被微信拦截 */
+  if(IN_WECHAT){
+    if(confirm('微信内无法唤起快捷指令和 App。\n想跳 App：点右上角「···」→「在默认浏览器中打开」\n\n点「确定」先用网页版搜索'))location.href=webUrl;
+    return;
+  }
+
+  /* ③ iPhone：唤起快捷指令（名字必须和手机里建的一致） */
+  if(IS_IOS){
+    toast('正在唤起快捷指令「'+p.shortcut+'」…');
+    let jumped=false;
+    const onHide=()=>{if(document.visibilityState==='hidden')jumped=true};
+    document.addEventListener('visibilitychange',onHide);
+    window.addEventListener('pagehide',()=>{jumped=true},{once:true});
+    try{location.href=shortcutUrl(p.shortcut,kw)}catch(e){}
+    /* 兜底：手机里没建同名快捷指令时，退回网页搜索 */
+    setTimeout(()=>{
+      document.removeEventListener('visibilitychange',onHide);
+      if(jumped||document.visibilityState==='hidden')return;
+      toast('未能唤起快捷指令，已打开网页搜索');
+      setTimeout(()=>{location.href=webUrl},400);
+    },2500);
+    return;
+  }
+
+  /* ④ 安卓：先试 App scheme，失败再退回网页 */
+  toast('正在唤起'+p.name+'…若未跳转，请确认已安装 App');
+  let jumped=false;
+  const onHide=()=>{if(document.visibilityState==='hidden')jumped=true};
+  document.addEventListener('visibilitychange',onHide);
+  window.addEventListener('pagehide',()=>{jumped=true},{once:true});
+  try{location.href=p.scheme}catch(e){}
+  setTimeout(()=>{
+    document.removeEventListener('visibilitychange',onHide);
+    if(jumped||document.visibilityState==='hidden')return;
+    toast('未能唤起 App，已打开网页搜索');
+    setTimeout(()=>{location.href=webUrl},400);
+  },1300);
+}
+
+/* ============ 列表与筛选 ============ */
+function buildChips(id,items,cur,set){
+  const box=$(id);box.innerHTML='';
+  const mk=(v,t)=>{const b=document.createElement('button');b.type='button';b.className='chip'+(cur()===v?' on':'');b.textContent=t;
+    b.onclick=()=>{set(v);box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render()};
+    box.appendChild(b)};
+  mk('all','全部');
+  items.forEach(v=>mk(v,v));
+}
+function render(){
+  const now=Date.now();
+  const arr=records.filter(r=>{
+    if(curTab==='fav'&&!r.fav)return false;
+    if(curTab==='recent'&&r.date){const d=new Date(r.date).getTime();if(isNaN(d)||now-d>30*864e5)return false}
+    if(curG!=='all'&&r.country!==curG)return false;
+    if(curP!=='all'&&r.plat!==curP)return false;
+    if(curGe!=='all'&&r.genre!==curGe)return false;
+    if(curM!=='all'&&r.mood!==curM)return false;
+    if(curDate&&r.date!==curDate)return false;
+    return true;
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const list=$('#list');list.innerHTML='';
+  $('#empty').style.display=arr.length?'none':'block';
+  arr.forEach(r=>{
+    const div=document.createElement('div');div.className='rec';
+    div.innerHTML=
+      '<div class="cover">'+(r.cover?'<img src="'+r.cover+'" alt="">':'🎵')+'</div>'+
+      '<div class="info">'+
+        '<div class="song">'+esc(r.song)+(r.fav?' <span>❤️</span>':'')+'</div>'+
+        '<div class="singer">'+esc(r.singer)+'</div>'+
+        '<div class="meta">'+
+          '<span class="tag plat">'+esc((PLATFORMS[r.plat]||{}).name||r.plat||'—')+'</span>'+
+          (r.country?'<span class="tag">'+esc(r.country)+'</span>':'')+
+          (r.genre?'<span class="tag">'+esc(r.genre)+'</span>':'')+
+          (r.mood?'<span class="tag">'+esc(r.mood)+'</span>':'')+
+        '</div>'+
+        (r.note?'<div class="note">'+esc(r.note)+'</div>':'')+
+        '<div class="date">🗓 '+fmt(r.date)+'</div>'+
+      '</div>';
+    div.onclick=()=>openPlay(r);
+    list.appendChild(div);
+  });
+}
+
+/* ============ 添加 / 编辑 ============ */
+let selGenre='',selMood='';
+function buildPick(id,items,get,set){
+  const box=$(id);box.innerHTML='';
+  items.forEach(v=>{
+    const b=document.createElement('button');b.type='button';b.className='chip'+(get()===v?' on':'');b.textContent=v;
+    b.onclick=()=>{set(v);box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+    box.appendChild(b);
+  });
+}
+function openAdd(rec){
+  editingId=rec?rec.id:null;
+  $('#addTitle').textContent=rec?'✏️ 编辑这首歌':'➕ 记一首歌';
+  $('#fSong').value=rec?rec.song:'';
+  $('#fSinger').value=rec?rec.singer:'';
+  $('#fCountry').value=rec?rec.country:'华语';
+  $('#fPlat').value=rec?(rec.plat||'qqmusic'):'qqmusic';
+  selGenre=rec?(rec.genre||''):'';selMood=rec?(rec.mood||''):'';
+  buildPick('#pickGenre',GENRES,()=>selGenre,v=>selGenre=v);
+  buildPick('#pickMood',MOODS,()=>selMood,v=>selMood=v);
+  $('#fDate').value=rec?rec.date:new Date().toISOString().slice(0,10);
+  $('#fNote').value=rec?(rec.note||''):'';
+  $('#fFav').checked=!!(rec&&rec.fav);
+  $('#coverPrev').src=rec&&rec.cover?rec.cover:'';
+  $('#coverInput').value='';
+  $('#addOverlay').hidden=false;
+}
+/* 封面压缩，防止撑爆本地存储 */
+$('#coverInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image();img.onload=()=>{
+    const max=240;let w=img.width,h=img.height;
+    if(w>max||h>max){const k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    $('#coverPrev').src=c.toDataURL('image/jpeg',.8);
+  };img.src=rd.result};
+  rd.readAsDataURL(f);
+});
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const song=$('#fSong').value.trim(),singer=$('#fSinger').value.trim();
+  if(!song||!singer){toast('歌曲和歌手都要填哦');return}
+  const data={song,singer,country:$('#fCountry').value,plat:$('#fPlat').value,
+    genre:selGenre,mood:selMood,date:$('#fDate').value,note:$('#fNote').value.trim(),
+    fav:$('#fFav').checked,cover:$('#coverPrev').src||''};
+  if(editingId){
+    const i=records.findIndex(r=>r.id===editingId);
+    if(i>-1)records[i]=Object.assign({},records[i],data);
+    toast('✅ 已更新「'+song+'」');
+  }else{
+    records.push(Object.assign({id:Date.now()+''},data));
+    toast('🎵 「'+song+'」存进小屋啦！');
+  }
+  save();render();$('#addOverlay').hidden=true;
+});
+$('#addCancel').onclick=()=>$('#addOverlay').hidden=true;
+
+/* ============ 播放弹窗 / 唱片机 ============ */
+function openPlay(rec){
+  curRec=rec;
+  $('#playSong').textContent='🎵 '+rec.song;
+  $('#playSinger').textContent=rec.singer;
+  $('#playOverlay').hidden=false;
+}
+function showPlayer(rec){
+  $('#pSong').textContent=rec.song;
+  $('#pSinger').textContent=rec.singer;
+  $('#player').classList.add('show');
+}
+$$('#playBtns .blob').forEach(b=>b.onclick=()=>{
+  if(!curRec)return;
+  $('#playOverlay').hidden=true;
+  launchPlatform(b.dataset.plat,curRec);
+});
+$('#playEdit').onclick=()=>{if(!curRec)return;$('#playOverlay').hidden=true;openAdd(curRec)};
+$('#playDel').onclick=()=>{
+  if(!curRec)return;
+  if(!confirm('确定删除「'+curRec.song+'」吗？'))return;
+  records=records.filter(r=>r.id!==curRec.id);
+  save();render();$('#playOverlay').hidden=true;toast('已删除');
+};
+
+/* 唱片机可拖拽 */
+(()=>{
+  const pl=$('#player');let sx=0,sy=0,ox=0,oy=0,drag=false;
+  pl.addEventListener('pointerdown',e=>{
+    drag=true;sx=e.clientX;sy=e.clientY;
+    const r=pl.getBoundingClientRect();
+    pl.style.left=r.left+'px';pl.style.top=r.top+'px';
+    pl.style.bottom='auto';pl.style.transform='none';
+    ox=r.left;oy=r.top;
+    try{pl.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  pl.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    pl.style.left=(ox+e.clientX-sx)+'px';
+    pl.style.top=(oy+e.clientY-sy)+'px';
+  });
+  ['pointerup','pointercancel'].forEach(ev=>pl.addEventListener(ev,()=>drag=false));
+})();
+
+/* ============ 初始化 ============ */
+buildChips('#chipsG',COUNTRIES,()=>curG,v=>curG=v);
+buildChips('#chipsP',['qqmusic','netease','bodian'],()=>curP,v=>curP=v);
+$$('#chipsP .chip').forEach(b=>{if(b.textContent!=='全部')b.textContent=PLATFORMS[b.textContent].name});
+buildChips('#chipsGe',GENRES,()=>curGe,v=>curGe=v);
+buildChips('#chipsM',MOODS,()=>curM,v=>curM=v);
+$('#dateFilter').addEventListener('change',e=>{curDate=e.target.value;render()});
+$('#dateClear').onclick=()=>{$('#dateFilter').value='';curDate='';render()};
+$$('.tab').forEach(t=>t.onclick=()=>{curTab=t.dataset.tab;$$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');render()});
+$('#fabAdd').onclick=()=>openAdd();
+$$('[data-close]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.close).hidden=true});
+const fC=$('#fCountry');COUNTRIES.forEach(c=>{const o=document.createElement('option');o.textContent=c;fC.appendChild(o)});
+const fP=$('#fPlat');Object.keys(PLATFORMS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=PLATFORMS[k].name;fP.appendChild(o)});
+render();
+})();
+</script>
+
+<script>
+/* ============ 云同步模块 ============ */
+(()=>{
+const KEY='songdiary.v1',CFG='songdiary.sync.cfg';
+const $=s=>document.querySelector(s);
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function getCfg(){try{return JSON.parse(localStorage.getItem(CFG))||{}}catch(e){return{}}}
+function setCfg(c){localStorage.setItem(CFG,JSON.stringify(c))}
+function data(){return localStorage.getItem(KEY)||'[]'}
+async function gistReq(path,opt){
+  const cfg=getCfg();
+  if(!cfg.token)return Promise.reject(new Error('未配置 Token'));
+  const r=await fetch('https://api.github.com/gists'+path,{headers:{'Authorization':'token '+cfg.token,'Content-Type':'application/json'},...opt});
+  if(!r.ok)throw new Error('GitHub 接口报错');
+  return r.json();
+}
+$('#syncCreate').onclick=async()=>{
+  const tk=$('#syncToken').value.trim();if(!tk){toast('请先填 GitHub Token');return}
+  toast('正在创建云端仓库…');
+  try{
+    const g=await gistReq('',{method:'POST',body:JSON.stringify({description:'歌曲小屋云端备份',public:false,files:{'songs.json':{content:data()}}})});
+    $('#syncGist').value=g.id;
+    const c=getCfg();c.token=tk;c.gist=g.id;setCfg(c);
+    toast('✅ 云端仓库创建成功');
+  }catch(e){toast('创建失败：'+e.message)}
+};
+$('#syncPush').onclick=async()=>{
+  const c=getCfg();if(!c.token||!c.gist){toast('请先创建云端仓库');return}
+  toast('正在上传…');
+  try{await gistReq('/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'songs.json':{content:data()}}})});
+    toast('✅ 已上传云端（'+JSON.parse(data()).length+' 首）')}
+  catch(e){toast('上传失败：'+e.message)}
+};
+$('#syncPull').onclick=async()=>{
+  const c=getCfg();if(!c.token||!c.gist){toast('请先创建云端仓库');return}
+  toast('正在从云端恢复…');
+  try{
+    const g=await gistReq('/'+c.gist,{});
+    const cloud=JSON.parse((g.files['songs.json']||{}).content||'[]');
+    if(confirm('云端 '+cloud.length+' 首，本机 '+JSON.parse(data()).length+' 首\n「确定」= 用云端覆盖本机')){
+      localStorage.setItem(KEY,JSON.stringify(cloud));location.reload();
+    }
+  }catch(e){toast('恢复失败：'+e.message)}
+};
+$('#syncMerge').onclick=async()=>{
+  const c=getCfg();if(!c.token||!c.gist){toast('请先创建云端仓库');return}
+  toast('正在合并…');
+  try{
+    const g=await gistReq('/'+c.gist,{});
+    const cloud=JSON.parse((g.files['songs.json']||{}).content||'[]');
+    const map={};
+    JSON.parse(data()).concat(cloud).forEach(r=>{if(r&&r.song)map[r.song+'|'+(r.singer||'')+'|'+(r.date||'')]=r});
+    const merged=Object.values(map);
+    localStorage.setItem(KEY,JSON.stringify(merged));
+    await gistReq('/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'songs.json':{content:JSON.stringify(merged)}}})});
+    location.reload();
+  }catch(e){toast('合并失败：'+e.message)}
+};
+function download(name,text){
+  const b=new Blob([text],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();
+}
+$('#expFile').onclick=async()=>{
+  const f=new File([data()],'songs-backup.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}
+  download('songs-backup.json',data());
+};
+$('#expCopy').onclick=()=>navigator.clipboard.writeText(data()).then(()=>toast('✅ 已复制')).catch(()=>toast('复制失败，请用导出文件'));
+$('#impFile').onclick=()=>$('#impInput').click();
+$('#impInput').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const arr=JSON.parse(r.result);
+    if(!Array.isArray(arr))throw 0;
+    if(confirm('导入 '+arr.length+' 首歌？「确定」= 覆盖本机')){localStorage.setItem(KEY,JSON.stringify(arr));location.reload()}
+  }catch(err){toast('导入失败：不是有效备份')}};
+  r.readAsText(f);
+};
+$('#impPaste').onclick=()=>{
+  const v=$('#impText').value.trim();if(!v){toast('先把备份数据粘到输入框');return}
+  try{
+    const arr=JSON.parse(v);
+    if(!Array.isArray(arr))throw 0;
+    if(confirm('导入 '+arr.length+' 首歌？「确定」= 覆盖本机')){localStorage.setItem(KEY,JSON.stringify(arr));location.reload()}
+  }catch(err){toast('导入失败：数据格式不对')}
+};
+$('#syncFab').onclick=()=>{const c=getCfg();$('#syncToken').value=c.token||'';$('#syncGist').value=c.gist||'';$('#syncAuto').checked=!!c.auto;$('#syncOverlay').hidden=false};
+$('#syncSaveCfg').onclick=()=>{const c=getCfg();c.token=$('#syncToken').value.trim();c.gist=$('#syncGist').value.trim();c.auto=$('#syncAuto').checked;setCfg(c);toast('✅ 设置已保存')};
+/* 自动同步 */
+let lastData=data();
+setInterval(()=>{
+  const c=getCfg();
+  if(!c.auto||!c.token||!c.gist)return;
+  const now=data();
+  if(now!==lastData){lastData=now;gistReq('/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'songs.json':{content:now}}})}).catch(()=>{})}
+},15000);
+/* 启动时检查云端 */
+(async()=>{
+  const c=getCfg();
+  if(!c.token||!c.gist)return;
+  try{
+    const g=await gistReq('/'+c.gist,{});
+    const cloud=JSON.parse((g.files['songs.json']||{}).content||'[]');
+    if(cloud.length>JSON.parse(data()).length)setTimeout(()=>toast('☁️ 云端有 '+cloud.length+' 首歌，比本机多，点左下角 ☁️ 可恢复'),1200);
+  }catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
